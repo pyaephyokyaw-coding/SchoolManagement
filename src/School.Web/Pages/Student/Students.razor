@@ -1,0 +1,78 @@
+﻿@page "/students"
+
+<MudPaper Class="p-4">
+    <MudStack Row="true" AlignItems="AlignItems.Center" JustifyContent="space-between">
+        <MudText Typo="Typo.h5">Students</MudText>
+        <MudButton Color="Color.Primary" Variant="Variant.Filled" OnClick="OpenCreate">Add Student</MudButton>
+    </MudStack>
+
+    <MudTable Items="students" Hover="true" Dense="true" Class="mt-4">
+        <HeaderContent>
+            <MudTh>Name</MudTh>
+            <MudTh>Email</MudTh>
+            <MudTh>Phone</MudTh>
+            <MudTh>Actions</MudTh>
+        </HeaderContent>
+        <RowTemplate>
+            <MudTd>@context.FirstName @context.LastName</MudTd>
+            <MudTd>@context.Email</MudTd>
+            <MudTd>@context.Phone</MudTd>
+            <MudTd>
+                <MudIconButton Icon="@Icons.Material.Filled.Edit" OnClick="@(()=>OpenEdit(context))" />
+                <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" OnClick="@(()=>Delete(context))" />
+            </MudTd>
+        </RowTemplate>
+    </MudTable>
+</MudPaper>
+
+@code {
+    private List<Student> students = new();
+
+    async Task OpenCreate()
+    {
+        var parameters = new DialogParameters { ["Student"] = new Student() };
+        var options = new DialogOptions { CloseButton = true, MaxWidth = MaxWidth.Small };
+        var dialog = DialogService.Show<CreateEditStudentDialog>("Create Student", parameters, options);
+        var result = await dialog.Result;
+
+        if (!result.Canceled)
+        {
+            var student = (Student)result.Data;
+            students.Add(student);
+        }
+    }
+
+    async Task OpenEdit(Student s)
+    {
+        // Create a copy to avoid editing the list directly in dialog
+        var studentCopy = new Student
+            {
+                Id = s.Id,
+                FirstName = s.FirstName,
+                LastName = s.LastName,
+                Email = s.Email,
+                Phone = s.Phone,
+                DateOfBirth = s.DateOfBirth
+            };
+
+        var parameters = new DialogParameters { ["Student"] = studentCopy };
+        var dialog = DialogService.Show<CreateEditStudentDialog>("Edit Student", parameters);
+        var result = await dialog.Result;
+
+        if (!result.Canceled)
+        {
+            var updatedStudent = (Student)result.Data;
+            var index = students.FindIndex(x => x.Id == updatedStudent.Id);
+            if (index != -1)
+                students[index] = updatedStudent;
+        }
+    }
+
+    async Task Delete(Student s)
+    {
+        bool? ok = await DialogService.ShowMessageBox("Confirm", $"Are you sure to Delete {s.FirstName} {s.LastName}?", yesText: "Delete", cancelText: "Cancel");
+
+        if (ok == true)
+            students.Remove(s);
+    }
+}

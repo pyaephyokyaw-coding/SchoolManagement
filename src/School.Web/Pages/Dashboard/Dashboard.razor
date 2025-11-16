@@ -1,0 +1,118 @@
+﻿@page "/"
+
+<MudContainer MaxWidth="MaxWidth.Large" Class="pa-4">
+
+    <MudText Typo="Typo.h5" Class="mb-4">Dashboard Overview</MudText>
+
+    <!-- KPI Cards -->
+    <MudGrid Spacing="3">
+        <MudItem xs="12" sm="6" md="3">
+            <MudPaper Elevation="3" Class="pa-4 d-flex align-center justify-space-between">
+                <div>
+                    <MudText Typo="Typo.subtitle1">Students</MudText>
+                    <MudText Typo="Typo.h5" Color="Color.Primary">@TotalStudents</MudText>
+                </div>
+                <MudIcon Icon="@Icons.Material.Filled.People" Size="Size.Large" Color="Color.Primary" />
+            </MudPaper>
+        </MudItem>
+
+        <MudItem xs="12" sm="6" md="3">
+            <MudPaper Elevation="3" Class="pa-4 d-flex align-center justify-space-between">
+                <div>
+                    <MudText Typo="Typo.subtitle1">Teachers</MudText>
+                    <MudText Typo="Typo.h5" Color="Color.Secondary">@TotalTeachers</MudText>
+                </div>
+                <MudIcon Icon="@Icons.Material.Filled.Person" Size="Size.Large" Color="Color.Secondary" />
+            </MudPaper>
+        </MudItem>
+
+        <MudItem xs="12" sm="6" md="3">
+            <MudPaper Elevation="3" Class="pa-4 d-flex align-center justify-space-between">
+                <div>
+                    <MudText Typo="Typo.subtitle1">Courses</MudText>
+                    <MudText Typo="Typo.h5" Color="Color.Info">@TotalCourses</MudText>
+                </div>
+                <MudIcon Icon="@Icons.Material.Filled.Class" Size="Size.Large" Color="Color.Info" />
+            </MudPaper>
+        </MudItem>
+
+        <MudItem xs="12" sm="6" md="3">
+            <MudPaper Elevation="3" Class="pa-4 d-flex align-center justify-space-between">
+                <div>
+                    <MudText Typo="Typo.subtitle1">Revenue</MudText>
+                    <MudText Typo="Typo.h5" Color="Color.Success">$@Revenue</MudText>
+                </div>
+                <MudIcon Icon="@Icons.Material.Filled.AttachMoney" Size="Size.Large" Color="Color.Success" />
+            </MudPaper>
+        </MudItem>
+    </MudGrid>
+
+    <br>
+
+    <MudCarousel Class="mud-width-full" Style="height:500px; border-radius: 10px;" ShowBullets="false" AutoCycle="@autocycle" TData="object">
+        <MudCarouselItem Transition="transition" Color="@Color.Primary">
+            <div style="height:100%; width:100%;">
+                <MudImage Src="img/001.png" Alt="Background" Style="width:100%; height:100%; object-fit:cover;" />
+            </div>
+        </MudCarouselItem>
+        <MudCarouselItem Transition="transition" Color="@Color.Secondary">
+            <div style="height:100%; width:100%;">
+                <MudImage Src="img/002.png" Alt="Background" Style="width:100%; height:100%; object-fit:cover;" />
+            </div>
+        </MudCarouselItem>
+        <MudCarouselItem Transition="transition">
+            <div style="height:100%; width:100%;">
+                <MudImage Src="img/003.png" Alt="Background" Style="width:100%; height:100%; object-fit:cover;" />
+            </div>
+        </MudCarouselItem>
+    </MudCarousel>
+
+    <!-- Table: Recent Activities -->
+    <MudPaper Elevation="3" Class="pa-4 mt-5">
+        <MudText Typo="Typo.h6" Class="mb-3">Recent Activities</MudText>
+
+        <MudTable Items="@RecentActivities">
+            <HeaderContent>
+                <MudTh>Activity</MudTh>
+                <MudTh>Date</MudTh>
+                <MudTh>User</MudTh>
+            </HeaderContent>
+            <RowTemplate>
+                <MudTd>@context.Description</MudTd>
+                <MudTd>@context.Date.ToShortDateString()</MudTd>
+                <MudTd>@context.User</MudTd>
+            </RowTemplate>
+        </MudTable>
+    </MudPaper>
+
+</MudContainer>
+
+@code {
+    // KPI values (replace with DB values later)
+    int TotalStudents = 1200;
+    int TotalTeachers = 20;
+    int TotalCourses = 42;
+    decimal Revenue = 35000;
+
+    private bool autocycle = true;
+    private Transition transition = Transition.Slide;
+
+    // Pie Chart Sample
+    string[] PieLabels = { "Primary", "Secondary", "High School" };
+    double[] PieData = { 450, 500, 250 };
+
+    // Line Chart Sample
+    string[] LineLabels = { "June", "July", "Aug", "Sept", "Oct", "Nov" };
+    double[] LineData = { 50, 70, 45, 80, 90, 110 };
+
+    // Recent Activities list
+    record Activity(string Description, DateTime Date, string User);
+
+    List<Activity> RecentActivities = new()
+    {
+        new Activity("New student added", DateTime.Now.AddDays(-1), "Admin"),
+        new Activity("Teacher updated details", DateTime.Now.AddDays(-2), "Principal"),
+        new Activity("Course created", DateTime.Now.AddDays(-3), "Admin"),
+        new Activity("Fees payment received", DateTime.Now.AddDays(-4), "Finance Dept")
+    };
+}

@@ -1,0 +1,73 @@
+﻿@inject IDialogService DialogService
+
+<MudDialog Style="width:450px; height: 550px; padding: 20px;">
+
+    <DialogContent>
+        <div style="padding:16px; display:flex; flex-direction:column; gap:12px;">
+            <MudTextField @bind-Value="Student.FirstName" Label="First name" Required="true" />
+            <MudTextField @bind-Value="Student.LastName" Label="Last name" Required="true"  />
+            <MudTextField @bind-Value="Student.Email" Label="Email"  />
+            <MudTextField @bind-Value="Student.Phone" Label="Phone"  />
+            <MudDatePicker @bind-Date="_date" Label="Date of birth" />
+        </div>
+    </DialogContent>
+
+    <DialogActions>
+        <div style="width:100%; display:flex; justify-content:center; gap:12px;">
+            <MudButton OnClick="Cancel">Cancel</MudButton>
+            <MudButton OnClick="Save" Variant="Variant.Filled" Color="Color.Primary">Save</MudButton>
+        </div>
+    </DialogActions>
+
+</MudDialog>
+
+
+
+@code {
+
+    [CascadingParameter]
+    private IMudDialogInstance MudDialog { get; set; } = default!;
+
+    [Parameter]
+    public Student Student { get; set; } = new();
+    private DateTime? _date = DateTime.Today;
+
+    void Save()
+    {
+        if (string.IsNullOrEmpty(Student.FirstName))
+        {
+            // Show alert message
+            Snackbar.Add("Please fill in FirstName!", Severity.Warning);
+            return; // Stop saving
+        }
+
+        if (string.IsNullOrEmpty(Student.LastName))
+        {
+            // Show alert message
+            Snackbar.Add("Please fill in LastName!", Severity.Warning);
+            return; // Stop saving
+        }
+
+        if (string.IsNullOrEmpty(Student.Email))
+        {
+            // Show alert message
+            Snackbar.Add("Please fill in Email!", Severity.Warning);
+            return; // Stop saving
+        }
+
+        if (string.IsNullOrEmpty(Student.Phone))
+        {
+            // Show alert message
+            Snackbar.Add("Please fill in Phone!", Severity.Warning);
+            return; // Stop saving
+        }
+
+        // If it's a new student, generate ID
+        if (Student.Id == Guid.Empty)
+            Student.Id = Guid.NewGuid();
+
+        MudDialog.Close(DialogResult.Ok(Student));
+    }
+
+    void Cancel() => MudDialog.Cancel();
+}   
