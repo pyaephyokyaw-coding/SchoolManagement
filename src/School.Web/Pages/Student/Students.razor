@@ -32,9 +32,8 @@
     {
         var parameters = new DialogParameters { ["Student"] = new Student() };
         var options = new DialogOptions { CloseButton = true, MaxWidth = MaxWidth.Small };
-        var dialog = DialogService.Show<CreateEditStudentDialog>("Create Student", parameters, options);
+        var dialog = await DialogService.ShowAsync<CreateEditStudentDialog>("Create Student", parameters, options);
         var result = await dialog.Result;
-
         if (!result.Canceled)
         {
             var student = (Student)result.Data;

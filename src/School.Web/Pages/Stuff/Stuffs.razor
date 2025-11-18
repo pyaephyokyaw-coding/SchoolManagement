@@ -1,0 +1,84 @@
+﻿@page "/stuffs"
+
+<MudPaper Class="p-4">
+    <MudStack Row="true" AlignItems="AlignItems.Center" JustifyContent="space-between">
+        <MudText Typo="Typo.h5">Stuffs</MudText>
+        <MudButton Color="Color.Primary" Variant="Variant.Filled" OnClick="OpenCreate">Add Stuff</MudButton>
+    </MudStack>
+
+    <MudTable Items="stuffs" Hover="true" Dense="true" Class="mt-4">
+        <HeaderContent>
+            <MudTh>Name</MudTh>
+            <MudTh>Email</MudTh>
+            <MudTh>Phone</MudTh>
+            <MudTh>Role</MudTh>
+            <MudTh>DateOfBirth</MudTh>
+            <MudTh>Address</MudTh>
+            <MudTh>Actions</MudTh>
+        </HeaderContent>
+
+        <RowTemplate>
+            <MudTd>@context.FirstName @context.LastName</MudTd>
+            <MudTd>@context.Email</MudTd>
+            <MudTd>@context.Phone</MudTd>
+            <MudTd>@context.Role</MudTd>
+            <MudTd>@context.DateOfBirth</MudTd>
+            <MudTd>@context.Address</MudTd>
+            <MudTd>
+                <MudIconButton Icon="@Icons.Material.Filled.Edit" OnClick="@(()=>OpenEdit(context))" />
+                <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" OnClick="@(()=>Delete(context))" />
+            </MudTd>
+        </RowTemplate>
+    </MudTable>
+</MudPaper>
+
+@code {
+    private List<Stuff> stuffs = new();
+
+    private async Task OpenCreate()
+    {
+        var parameters = new DialogParameters { ["Stuff"] = new Stuff() };
+        var options = new DialogOptions { CloseButton = true, MaxWidth = MaxWidth.Small };
+        var dialog = await DialogService.ShowAsync<CreateEditStuffDialog>("Create Stuff", parameters, options);
+        var result = await dialog.Result;
+        if (!result.Canceled)
+        {
+            var stuff = (Stuff)result.Data;
+            stuffs.Add(stuff);
+        }
+    }
+
+    private async Task OpenEdit(Stuff s)
+    {
+        var stuffCopy = new Stuff
+            {
+                Id = s.Id,
+                FirstName = s.FirstName,
+                LastName = s.LastName,
+                Email = s.Email,
+                Phone = s.Phone,
+                Address = s.Address
+            };
+
+        var parameters = new DialogParameters { ["Stuff"] = stuffCopy };
+        var dialog = await DialogService.ShowAsync<CreateEditStuffDialog>("Edit Stuff", parameters);
+        var result = await dialog.Result;
+        if (!result.Canceled)
+        {
+            var index = stuffs.FindIndex(st => st.Id == s.Id);
+            if (index != -1)
+            {
+                stuffs[index] = (Stuff)result.Data;
+            }
+        }
+    }
+
+    private async Task Delete(Stuff s)
+    {
+        var ok = await DialogService.ShowMessageBox("Confirm", $"Are you sure to Delete {s.FirstName} {s.LastName}?", yesText: "Delete", cancelText: "Cancel");
+        if (ok == true)
+        {
+            stuffs.Remove(s);
+        }
+    }
+}

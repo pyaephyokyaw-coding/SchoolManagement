@@ -1,0 +1,67 @@
+﻿
+<MudDialog Style="width:450px; height: 600px; padding: 20px;">
+
+    <DialogContent>
+        <div style="padding:16px; display:flex; flex-direction:column; gap:12px;">
+            <MudTextField @bind-Value="Stuff.FirstName" Label="First name" Required="true" />
+            <MudTextField @bind-Value="Stuff.LastName" Label="Last name" Required="true" />
+            <MudTextField @bind-Value="Stuff.Email" Label="Email" />
+            <MudTextField @bind-Value="Stuff.Phone" Label="Phone" />
+            <MudTextField @bind-Value="Stuff.Role" Label="Role" />
+            <MudTextField @bind-Value="Stuff.Address" Label="Address" />
+            <MudDatePicker @bind-Date="_date" Label="Date of birth" />
+        </div>
+    </DialogContent>
+
+    <DialogActions>
+        <div style="width:100%; display:flex; justify-content:center; gap:12px;">
+            <MudButton OnClick="Cancel">Cancel</MudButton>
+            <MudButton OnClick="Save" Variant="Variant.Filled" Color="Color.Primary">Save</MudButton>
+        </div>
+    </DialogActions>
+
+</MudDialog>
+
+@code {
+    [CascadingParameter]
+    private IMudDialogInstance MudDialog { get; set; } = default!;
+
+    [Parameter]
+    public Stuff Stuff { get; set; } = new();
+    private DateTime? _date = DateTime.Today;
+
+    void Save()
+    {
+        if (string.IsNullOrEmpty(Stuff.FirstName))
+        {
+            // Show alert message
+            Snackbar.Add("Please fill in FirstName!", Severity.Warning);
+            return; // Stop saving
+        }
+        if (string.IsNullOrEmpty(Stuff.LastName))
+        {
+            // Show alert message
+            Snackbar.Add("Please fill in LastName!", Severity.Warning);
+            return; // Stop saving
+        }
+        if (string.IsNullOrEmpty(Stuff.Email))
+        {
+            // Show alert message
+            Snackbar.Add("Please fill in Email!", Severity.Warning);
+            return; // Stop saving
+        }
+        if (string.IsNullOrEmpty(Stuff.Phone))
+        {
+            // Show alert message
+            Snackbar.Add("Please fill in Phone!", Severity.Warning);
+            return; // Stop saving
+        }
+        MudDialog.Close(DialogResult.Ok(Stuff));
+    }
+
+    void Cancel()
+    {
+        MudDialog.Cancel();
+    }
+
+}
